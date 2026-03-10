@@ -1,110 +1,94 @@
-<script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import AuthBase from '@/layouts/AuthLayout.vue';
-import { register } from '@/routes';
-import { store } from '@/routes/login';
-import { request } from '@/routes/password';
-
-defineProps<{
-    status?: string;
-    canResetPassword: boolean;
-    canRegister: boolean;
-}>();
-</script>
-
 <template>
-    <AuthBase
-        title="Log in to your account"
-        description="Enter your email and password below to log in"
-    >
-        <Head title="Log in" />
+  <div class="min-h-screen flex flex-col md:flex-row">
 
-        <div
-            v-if="status"
-            class="mb-4 text-center text-sm font-medium text-green-600"
-        >
-            {{ status }}
+    <!-- LEFT LOGIN FORM -->
+    <div class="w-full md:w-1/3 bg-white flex items-center justify-center p-6">
+      <div class="w-full max-w-sm">
+
+        <h2 class="text-2xl font-semibold text-center mb-6">Login</h2>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <button type="button" class="flex-1 border rounded-lg py-2 flex items-center justify-center gap-2">
+            <img src="/img/gugel.png" class="w-4">
+            Google
+          </button>
+
+          <button type="button" class="flex-1 border rounded-lg py-2 flex items-center justify-center gap-2">
+            <img src="/img/face.png" class="w-4">
+            Facebook
+          </button>
         </div>
 
-        <Form
-            v-bind="store.form()"
-            :reset-on-success="['password']"
-            v-slot="{ errors, processing }"
-            class="flex flex-col gap-6"
-        >
-            <div class="grid gap-6">
-                <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
-                    <Input
-                        id="email"
-                        type="email"
-                        name="email"
-                        required
-                        autofocus
-                        :tabindex="1"
-                        autocomplete="email"
-                        placeholder="email@example.com"
-                    />
-                    <InputError :message="errors.email" />
-                </div>
+        <div class="text-center text-gray-400 mb-4">Or</div>
 
-                <div class="grid gap-2">
-                    <div class="flex items-center justify-between">
-                        <Label for="password">Password</Label>
-                        <TextLink
-                            v-if="canResetPassword"
-                            :href="request()"
-                            class="text-sm"
-                            :tabindex="5"
-                        >
-                            Forgot password?
-                        </TextLink>
-                    </div>
-                    <Input
-                        id="password"
-                        type="password"
-                        name="password"
-                        required
-                        :tabindex="2"
-                        autocomplete="current-password"
-                        placeholder="Password"
-                    />
-                    <InputError :message="errors.password" />
-                </div>
+        <form @submit.prevent="submit">
 
-                <div class="flex items-center justify-between">
-                    <Label for="remember" class="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" :tabindex="3" />
-                        <span>Remember me</span>
-                    </Label>
-                </div>
+          <div class="mb-3">
+            <label class="text-sm text-gray-900">Email Address</label>
+            <input
+              v-model="form.email"
+              type="email"
+              class="w-full border rounded-lg p-2 mt-1"
+              placeholder="example@gmail.com"
+            />
+          </div>
 
-                <Button
-                    type="submit"
-                    class="mt-4 w-full"
-                    :tabindex="4"
-                    :disabled="processing"
-                    data-test="login-button"
-                >
-                    <Spinner v-if="processing" />
-                    Log in
-                </Button>
-            </div>
+          <div class="mb-3">
+            <label class="text-sm text-gray-900">Password</label>
+            <input
+              v-model="form.password"
+              type="password"
+              class="w-full border rounded-lg p-2 mt-1"
+              placeholder="********"
+            />
+          </div>
 
-            <div
-                class="text-center text-sm text-muted-foreground"
-                v-if="canRegister"
-            >
-                Don't have an account?
-                <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
-            </div>
-        </Form>
-    </AuthBase>
+          <div class="flex justify-between text-sm mb-4">
+            <label class="flex items-center gap-2">
+              <input type="checkbox" v-model="form.remember">
+              Remember me
+            </label>
+
+            <a href="/forgot-password" class="text-blue-500">
+              Reset Password?
+            </a>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-lg"
+            :disabled="form.processing"
+          >
+            Log in
+          </button>
+
+        </form>
+
+        <p class="text-sm text-center mt-4">
+          Don’t have account yet?
+          <a href="/register" class="text-blue-500">New Account</a>
+        </p>
+
+      </div>
+    </div>
+
+    <!-- RIGHT ILLUSTRATION -->
+    <div class="hidden md:flex md:w-2/3 bg-gray-100 items-center justify-center">
+      <img src="/img/aemeath2.jpg" class="w-2/3 max-w-lg">
+    </div>
+
+  </div>
 </template>
+<script setup lang="ts">
+import { useForm } from '@inertiajs/vue3'
+
+const form = useForm({
+  email: '',
+  password: '',
+  remember: false
+})
+
+function submit() {
+  form.post('/login')
+}
+</script>
